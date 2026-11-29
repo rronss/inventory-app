@@ -38,6 +38,7 @@ const SUBTABS = {
   admin: [
     ['', 'Users'],
     ['staff', 'Staff'],
+    ['ops', 'Operations'],
   ],
   settings: [
     ['', 'Profile Settings'],

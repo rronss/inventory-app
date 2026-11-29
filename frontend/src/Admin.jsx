@@ -37,6 +37,42 @@ function Users({ handle }) {
   )
 }
 
+// How the app is doing: what is running, and what happened in the last day. No names, only counts.
+function Operations({ handle }) {
+  const [info, setInfo] = useState(null)
+
+  useEffect(() => {
+    api('/ops').then(setInfo).catch(handle)
+  }, [handle])
+
+  if (!info) return null
+  const day = info.last_24_hours
+  const hours = Math.floor(info.uptime_seconds / 3600)
+  const cards = [
+    ['Database', info.database],
+    ['Version', info.version.slice(0, 7)],
+    ['Up for', hours >= 1 ? `${hours} h` : `${Math.floor(info.uptime_seconds / 60)} min`],
+    ['Users', info.users],
+    ['Items', info.items],
+    ['Low stock', info.low_stock],
+    ['Active users, 24 h', day.active_users],
+    ['Sign-ins, 24 h', day.sign_ins],
+    ['Failed sign-ins, 24 h', day.failed_sign_ins],
+    ['Stock movements, 24 h', day.stock_movements],
+  ]
+
+  return (
+    <div className="stats">
+      {cards.map(([label, value]) => (
+        <section key={label} className="card stat">
+          <strong>{value}</strong>
+          <span>{label}</span>
+        </section>
+      ))}
+    </div>
+  )
+}
+
 function Staff({ handle, clear }) {
   const [created, setCreated] = useState(null)
 
@@ -81,7 +117,7 @@ export default function Admin({ tab, onExpired }) {
     <>
       <h1>Admin</h1>
       {error && <p className="error">{error}</p>}
-      {tab === 'staff' ? <Staff handle={handle} clear={clear} /> : <Users handle={handle} />}
+      {tab === 'staff' ? <Staff handle={handle} clear={clear} /> : tab === 'ops' ? <Operations handle={handle} /> : <Users handle={handle} />}
     </>
   )
 }

@@ -42,7 +42,10 @@ jobs:
 
       - name: Build
         run: |
-          docker build \
+          args=()
+          # The backend shows the commit it was built from on the admin Operations page.
+          if [ "${{ matrix.part }}" = backend ]; then args+=(--build-arg "APP_VERSION=$COMMIT"); fi
+          docker build "${args[@]}" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$COMMIT" \
             --tag "$IMAGE:$COMMIT" --tag "$IMAGE:latest" \

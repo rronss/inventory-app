@@ -17,7 +17,7 @@ No SSH: Ansible reaches the server through AWS Systems Manager. The server runs
 - A Cloudflare **Turnstile** widget for the domain (free), for the bot check on sign-up.
 - **Images:** the playbook pulls `ghcr.io/rronss/inventory-app-backend` and `-frontend` (arm64), which the
   `images` workflow publishes after `ci` passes on `main`. Both packages must be public, or the server cannot pull
-  them. To deploy an earlier version, pass `-e image_tag=<commit>`.
+  them. To deploy an earlier version, run `infrastructure/rollback.sh <commit>` (see [docs/runbook.md](../docs/runbook.md)).
 - On your computer: Terraform, Ansible, the AWS CLI and the
   [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html).
   `ansible-galaxy collection install -r ansible/requirements.yml`. Ansible's Python needs `boto3`.

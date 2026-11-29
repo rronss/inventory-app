@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from ragbot.router import router as chat_router
 
-from . import auth, friends, images, inbox, items, messages, people, updates
+from . import auth, friends, images, inbox, items, messages, ops, people, updates
 from .config import get_settings
 from .db import Base, get_engine, new_session
 from .models import ADMIN, User
@@ -45,6 +45,7 @@ app.include_router(inbox.router)
 app.include_router(messages.router)
 app.include_router(friends.router)
 app.include_router(updates.router)
+app.include_router(ops.router)
 app.include_router(chat_router)
 
 

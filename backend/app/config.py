@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     ADMIN_EMAIL: str = ""
     ADMIN_PASSWORD: str = ""
     TOKEN_MINUTES: int = 60
+    # The commit this image was built from, set by the build (see Dockerfile). Shown to admins on the Operations page.
+    APP_VERSION: str = "dev"
     # Where picture files are kept. With "s3", boto3 finds the credentials and region itself.
     PICTURE_STORAGE: Literal["db", "s3"] = "db"
     PICTURE_BUCKET: str = ""
