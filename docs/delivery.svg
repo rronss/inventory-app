@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>How Crate gets to AWS</title><desc>A developer pushes code to GitHub Actions, which tests it and publishes container images to ghcr.io. If the tests fail, the triage agent posts a diagnosis to Slack. The developer also runs Terraform to create the AWS resources and Ansible to deploy through Systems Manager. The server pulls the images.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="#232F3E"/></marker></defs>
+<rect width="1000" height="480" fill="#fff"/>
+<rect x="830" y="140" width="150" height="140" rx="4" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<text x="844" y="160" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">AWS Cloud</text>
+<g transform="translate(881,176)"><rect width="48" height="48" rx="4" fill="#ED7100"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="2"/><rect x="19" y="19" width="10" height="10" fill="#fff"/><path d="M18 6V12M24 6V12M30 6V12M18 36V42M24 36V42M30 36V42M6 18H12M6 24H12M6 30H12M36 18H42M36 24H42M36 30H42"/></g></g>
+<text x="905" y="244" font-size="12" font-weight="400" fill="#555" text-anchor="middle">Server, database,</text>
+<text x="905" y="258" font-size="12" font-weight="400" fill="#555" text-anchor="middle">storage</text>
+<g transform="translate(40,186)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="12" width="28" height="19" rx="2"/><path d="M6 37 H42"/></g></g>
+<text x="64" y="254" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Developer</text>
+<g transform="translate(250,36)"><rect width="48" height="48" rx="4" fill="#24292F"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="13"/><path d="M17 24 L22 29 L31 19"/></g></g>
+<text x="274" y="104" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">GitHub Actions</text>
+<text x="274" y="118" font-size="11" font-weight="400" fill="#555" text-anchor="middle">tests, audits, images</text>
+<g transform="translate(520,36)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8 L38 16 V32 L24 40 L10 32 V16 Z"/><path d="M10 16 L24 24 L38 16 M24 24 V40"/></g></g>
+<text x="544" y="104" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">ghcr.io</text>
+<text x="544" y="118" font-size="11" font-weight="400" fill="#555" text-anchor="middle">container images</text>
+<g transform="translate(250,150)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon fill="#fff" points="24,7 29,19 41,24 29,29 24,41 19,29 7,24 19,19"/></g></g>
+<text x="274" y="218" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Triage agent</text>
+<text x="274" y="232" font-size="11" font-weight="400" fill="#555" text-anchor="middle">diagnosis to Slack</text>
+<g transform="translate(250,276)"><rect width="48" height="48" rx="4" fill="#7B42BC"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="9"/><line x1="33.0" y1="24.0" x2="38.0" y2="24.0"/><line x1="30.4" y1="30.4" x2="33.9" y2="33.9"/><line x1="24.0" y1="33.0" x2="24.0" y2="38.0"/><line x1="17.6" y1="30.4" x2="14.1" y2="33.9"/><line x1="15.0" y1="24.0" x2="10.0" y2="24.0"/><line x1="17.6" y1="17.6" x2="14.1" y2="14.1"/><line x1="24.0" y1="15.0" x2="24.0" y2="10.0"/><line x1="30.4" y1="17.6" x2="33.9" y2="14.1"/></g></g>
+<text x="274" y="344" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Terraform</text>
+<text x="274" y="358" font-size="11" font-weight="400" fill="#555" text-anchor="middle">creates the AWS parts</text>
+<g transform="translate(250,368)"><rect width="48" height="48" rx="4" fill="#EE0000"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="11" width="30" height="26" rx="2"/><path d="M15 19 L21 24 L15 29 M24 30 H32"/></g></g>
+<text x="274" y="436" font-size="13" font-weight="700" fill="#232F3E" text-anchor="middle">Ansible</text>
+<text x="274" y="450" font-size="11" font-weight="400" fill="#555" text-anchor="middle">deploys via Systems Manager</text>
+<path d="M90 210 H170 M170 60 V392" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<path d="M170 60 H246" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="208" y="52" font-size="11" font-weight="400" fill="#555" text-anchor="middle">git push</text>
+<path d="M170 300 H246" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M170 392 H246" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M300 60 H516" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="408" y="52" font-size="11" font-weight="400" fill="#555" text-anchor="middle">publishes images</text>
+<path d="M274 122 V148" fill="none" stroke="#232F3E" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="284" y="140" font-size="11" font-weight="400" fill="#555" text-anchor="start">if ci fails</text>
+<path d="M570 60 H905 V138" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="740" y="52" font-size="11" font-weight="400" fill="#555" text-anchor="middle">images pulled on deploy</text>
+<path d="M300 300 H880 V282" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="590" y="292" font-size="11" font-weight="400" fill="#555" text-anchor="middle">creates</text>
+<path d="M300 392 H940 V282" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="620" y="384" font-size="11" font-weight="400" fill="#555" text-anchor="middle">deploys</text>
+</svg>

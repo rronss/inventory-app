@@ -201,17 +201,7 @@ reaches it through Systems Manager.
 How it gets there: GitHub Actions tests the code and publishes the container images; Terraform creates the AWS
 resources; Ansible puts the images on the server.
 
-```mermaid
-flowchart LR
-    dev(["Developer"]) -->|"git push"| gh["GitHub Actions<br/>tests, audits, images"]
-    gh --> ghcr[("ghcr.io<br/>container images")]
-    gh -.->|"if ci fails"| triage["Triage agent<br/>diagnosis to Slack"]
-    dev --> tf["Terraform"]
-    dev --> ans["Ansible<br/>via Systems Manager"]
-    tf -->|"creates"| aws["AWS<br/>server, database, storage"]
-    ans -->|"deploys"| aws
-    ghcr -->|"images pulled"| aws
-```
+![How Crate gets to AWS](docs/delivery.svg)
 
 ## CI
 
