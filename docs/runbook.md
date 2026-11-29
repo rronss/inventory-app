@@ -18,11 +18,11 @@ Ansible puts the app on the server ([infrastructure/README.md](../infrastructure
 
 | Check | Healthy |
 |---|---|
-| `curl -s https://app.ronshitrit.com/health` | `{"status":"ok"}` |
+| `curl -s https://app.ronshitrit.com/api/auth/config` | JSON such as `{"turnstile_site_key":""}` (a public page of the backend, so the whole path answers) |
 | `curl -s -o /dev/null -w '%{http_code}' https://app.ronshitrit.com/api/items` | `401` (the request went through to the backend, which wants a sign-in) |
 | Admin > Operations in the app | Database `ok`, the version you expect, failed sign-ins low |
 
-If `/health` answers and the app is still slow or wrong, look at Admin > Operations first, then the logs below.
+If these answer and the app is still slow or wrong, look at Admin > Operations first, then the logs below.
 
 ## The pipeline failed
 
