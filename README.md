@@ -183,6 +183,36 @@ The pictures are drawn by `sample-data/draw.py` (needs Pillow).
 [infrastructure/](infrastructure/README.md) holds Terraform (AWS resources) and Ansible (server setup and
 deployment).
 
+### Architecture
+
+What runs on AWS: one small server in a public subnet runs three containers. The database is in a private subnet and
+takes connections only from the server. Pictures are in a private S3 bucket. Nobody logs in to the server: Ansible
+reaches it through Systems Manager.
+
+![The AWS architecture of Crate](docs/architecture.svg)
+
+1. Visitors find the server through Cloudflare DNS and enter through the internet gateway.
+2. Caddy handles HTTPS and passes requests to Nginx (the React app), which passes `/api` to FastAPI.
+3. FastAPI reads and writes the private PostgreSQL database.
+4. FastAPI stores and reads pictures in the private S3 bucket, with an IAM role and no keys.
+5. The help chat calls the Anthropic API.
+6. The server pulls its container images from ghcr.io when it is deployed.
+
+How it gets there: GitHub Actions tests the code and publishes the container images; Terraform creates the AWS
+resources; Ansible puts the images on the server.
+
+```mermaid
+flowchart LR
+    dev(["Developer"]) -->|"git push"| gh["GitHub Actions<br/>tests, audits, images"]
+    gh --> ghcr[("ghcr.io<br/>container images")]
+    gh -.->|"if ci fails"| triage["Triage agent<br/>diagnosis to Slack"]
+    dev --> tf["Terraform"]
+    dev --> ans["Ansible<br/>via Systems Manager"]
+    tf -->|"creates"| aws["AWS<br/>server, database, storage"]
+    ans -->|"deploys"| aws
+    ghcr -->|"images pulled"| aws
+```
+
 ## CI
 
 `ci` lints and tests the backend and builds the frontend, on pushes to `main` and `change/**` and on pull requests.

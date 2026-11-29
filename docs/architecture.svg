@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>AWS architecture of Crate</title><desc>Visitors reach an EC2 server in a public subnet through the internet gateway. The server talks to a private RDS database, an S3 bucket and the Anthropic API. Systems Manager, Parameter Store, CloudTrail and IAM are regional services. Container images come from ghcr.io.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="#232F3E"/></marker></defs>
+<rect width="1000" height="600" fill="#fff"/>
+<rect x="240" y="30" width="560" height="548" rx="4" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<text x="254" y="52" font-size="14" font-weight="700" fill="#232F3E" text-anchor="start">AWS Cloud</text>
+<rect x="255" y="64" width="530" height="500" rx="4" fill="none" stroke="#00A4A6" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="268" y="84" font-size="13" font-weight="700" fill="#00797B" text-anchor="start">Region</text>
+<rect x="270" y="96" width="500" height="330" rx="4" fill="none" stroke="#8C4FFF" stroke-width="1.6"/>
+<text x="282" y="116" font-size="13" font-weight="700" fill="#6A2FD6" text-anchor="start">VPC</text>
+<rect x="345" y="126" width="410" height="162" rx="4" fill="#F2F6E8" stroke="#7AA116" stroke-width="1.4"/>
+<text x="357" y="144" font-size="12" font-weight="700" fill="#5A7A0F" text-anchor="start">Public subnet</text>
+<rect x="358" y="152" width="385" height="124" rx="4" fill="none" stroke="#DD344C" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="368" y="168" font-size="11" font-weight="400" fill="#B5192F" text-anchor="start">Security group: ports 80 and 443</text>
+<rect x="345" y="306" width="410" height="112" rx="4" fill="#E6F6F7" stroke="#00A4A6" stroke-width="1.4"/>
+<text x="357" y="324" font-size="12" font-weight="700" fill="#00797B" text-anchor="start">Private subnet</text>
+<rect x="358" y="332" width="260" height="76" rx="4" fill="none" stroke="#DD344C" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="368" y="348" font-size="11" font-weight="400" fill="#B5192F" text-anchor="start">Security group: port 5432</text>
+<rect x="440" y="182" width="295" height="84" rx="6" fill="#FFF8F0" stroke="#ED7100" stroke-width="1.2"/>
+<text x="452" y="198" font-size="11" font-weight="400" fill="#9A4A00" text-anchor="start">Docker Compose on the server</text>
+<rect x="452" y="208" width="80" height="44" rx="4" fill="#fff" stroke="#ED7100" stroke-width="1.2"/>
+<text x="492" y="227" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">Caddy</text>
+<text x="492" y="242" font-size="10" font-weight="400" fill="#555" text-anchor="middle">HTTPS</text>
+<rect x="548" y="208" width="80" height="44" rx="4" fill="#fff" stroke="#ED7100" stroke-width="1.2"/>
+<text x="588" y="227" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">Nginx</text>
+<text x="588" y="242" font-size="10" font-weight="400" fill="#555" text-anchor="middle">React app</text>
+<rect x="644" y="208" width="80" height="44" rx="4" fill="#fff" stroke="#ED7100" stroke-width="1.2"/>
+<text x="684" y="227" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">FastAPI</text>
+<text x="684" y="242" font-size="10" font-weight="400" fill="#555" text-anchor="middle">API, help chat</text>
+<path d="M532 230 H546" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M628 230 H642" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<g transform="translate(40,182)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="17" r="7"/><path d="M10 38 Q10 27 24 27 Q38 27 38 38"/></g></g>
+<text x="64" y="250" font-size="13" font-weight="400" fill="#232F3E" text-anchor="middle">Visitors</text>
+<g transform="translate(140,182)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 35 H34 A7 7 0 0 0 33 21 A10 10 0 0 0 14 24 A5.5 5.5 0 0 0 14 35 Z"/></g></g>
+<text x="164" y="250" font-size="13" font-weight="400" fill="#232F3E" text-anchor="middle">Cloudflare</text>
+<text x="164" y="264" font-size="12" font-weight="400" fill="#555" text-anchor="middle">DNS</text>
+<g transform="translate(282,182)"><rect width="48" height="48" rx="4" fill="#8C4FFF"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="13"/><ellipse cx="24" cy="24" rx="5.5" ry="13"/><line x1="11" y1="24" x2="37" y2="24"/></g></g>
+<text x="306" y="250" font-size="13" font-weight="400" fill="#232F3E" text-anchor="middle">Internet</text>
+<text x="306" y="264" font-size="12" font-weight="400" fill="#555" text-anchor="middle">gateway</text>
+<g transform="translate(372,184)"><rect width="48" height="48" rx="4" fill="#ED7100"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="2"/><rect x="19" y="19" width="10" height="10" fill="#fff"/><path d="M18 6V12M24 6V12M30 6V12M18 36V42M24 36V42M30 36V42M6 18H12M6 24H12M6 30H12M36 18H42M36 24H42M36 30H42"/></g></g>
+<text x="396" y="252" font-size="13" font-weight="400" fill="#232F3E" text-anchor="middle">EC2</text>
+<text x="396" y="266" font-size="11" font-weight="400" fill="#555" text-anchor="middle">t4g.micro</text>
+<g transform="translate(536,352)"><rect width="48" height="48" rx="4" fill="#C925D1"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="13" rx="11" ry="4"/><path d="M13 13 V34 A11 4 0 0 0 35 34 V13"/><path d="M13 23.5 A11 4 0 0 0 35 23.5"/></g></g>
+<text x="526" y="372" font-size="13" font-weight="700" fill="#232F3E" text-anchor="end">RDS PostgreSQL</text>
+<text x="526" y="388" font-size="11" font-weight="400" fill="#555" text-anchor="end">private, encrypted</text>
+<g transform="translate(288,456)"><rect width="48" height="48" rx="4" fill="#DD344C"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 9 L37 14 V25 Q37 35 24 40 Q11 35 11 25 V14 Z"/><circle cx="24" cy="22" r="4"/><path d="M24 26 V32"/></g></g>
+<text x="312" y="524" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">IAM role</text>
+<text x="312" y="538" font-size="11" font-weight="400" fill="#555" text-anchor="middle">S3 and SSM only</text>
+<g transform="translate(388,456)"><rect width="48" height="48" rx="4" fill="#E7157B"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="10"/><line x1="28.5" y1="28.5" x2="38" y2="38"/><path d="M16 21 H26 M21 16 V26" /></g></g>
+<text x="412" y="524" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">CloudTrail</text>
+<text x="412" y="538" font-size="11" font-weight="400" fill="#555" text-anchor="middle">audit trail</text>
+<g transform="translate(492,456)"><rect width="48" height="48" rx="4" fill="#E7157B"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="11" width="26" height="7" rx="1.5"/><rect x="11" y="21" width="26" height="7" rx="1.5"/><rect x="11" y="31" width="26" height="7" rx="1.5"/></g></g>
+<text x="516" y="524" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">Parameter Store</text>
+<text x="516" y="538" font-size="11" font-weight="400" fill="#555" text-anchor="middle">app keys</text>
+<g transform="translate(596,456)"><rect width="48" height="48" rx="4" fill="#E7157B"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="9"/><line x1="33.0" y1="24.0" x2="38.0" y2="24.0"/><line x1="30.4" y1="30.4" x2="33.9" y2="33.9"/><line x1="24.0" y1="33.0" x2="24.0" y2="38.0"/><line x1="17.6" y1="30.4" x2="14.1" y2="33.9"/><line x1="15.0" y1="24.0" x2="10.0" y2="24.0"/><line x1="17.6" y1="17.6" x2="14.1" y2="14.1"/><line x1="24.0" y1="15.0" x2="24.0" y2="10.0"/><line x1="30.4" y1="17.6" x2="33.9" y2="14.1"/></g></g>
+<text x="620" y="524" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">Systems Manager</text>
+<text x="620" y="538" font-size="11" font-weight="400" fill="#555" text-anchor="middle">deploy, no SSH</text>
+<g transform="translate(700,456)"><rect width="48" height="48" rx="4" fill="#7AA116"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="13" rx="12" ry="4"/><path d="M12 13 L16 37 Q24 41 32 37 L36 13"/><path d="M13 22 Q24 27 35 22"/></g></g>
+<text x="724" y="524" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">S3 pictures</text>
+<text x="724" y="538" font-size="11" font-weight="400" fill="#555" text-anchor="middle">private, encrypted</text>
+<text x="282" y="446" font-size="11" font-weight="400" fill="#00797B" text-anchor="start">Regional services, outside the VPC</text>
+<g transform="translate(860,106)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon fill="#fff" points="24,7 29,19 41,24 29,29 24,41 19,29 7,24 19,19"/></g></g>
+<text x="884" y="174" font-size="13" font-weight="400" fill="#232F3E" text-anchor="middle">Anthropic API</text>
+<text x="884" y="188" font-size="11" font-weight="400" fill="#555" text-anchor="middle">help chat</text>
+<g transform="translate(860,221)"><rect width="48" height="48" rx="4" fill="#5A6B86"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8 L38 16 V32 L24 40 L10 32 V16 Z"/><path d="M10 16 L24 24 L38 16 M24 24 V40"/></g></g>
+<text x="884" y="289" font-size="13" font-weight="400" fill="#232F3E" text-anchor="middle">ghcr.io</text>
+<text x="884" y="303" font-size="11" font-weight="400" fill="#555" text-anchor="middle">container images</text>
+<text x="884" y="60" font-size="12" font-weight="700" fill="#5A6B86" text-anchor="middle">Outside AWS</text>
+<path d="M90 206 H136" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M190 206 H278" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M332 206 H368" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M560 266 V348" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M724 266 V452" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M735 196 H795 V130 H856" fill="none" stroke="#232F3E" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M856 245 H737" fill="none" stroke="#232F3E" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<circle cx="234" cy="194" r="10" fill="#232F3E"/><text x="234" y="198" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="580" cy="301" r="10" fill="#232F3E"/><text x="580" y="305" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="742" cy="350" r="10" fill="#232F3E"/><text x="742" y="354" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="795" cy="168" r="10" fill="#232F3E"/><text x="795" y="172" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="800" cy="233" r="10" fill="#232F3E"/><text x="800" y="237" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="440" cy="182" r="10" fill="#232F3E"/><text x="440" y="186" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+</svg>
