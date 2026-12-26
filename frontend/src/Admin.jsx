@@ -27,7 +27,7 @@ function Users({ handle }) {
                 {u.username} {u.name && <small>{u.name}</small>} <small>ID {u.id}</small>
               </span>
               <span>
-                {u.role} <span aria-hidden="true">›</span>
+                {!u.is_active && <span className="tag">Disabled</span>} {u.role} <span aria-hidden="true">›</span>
               </span>
             </a>
           </li>

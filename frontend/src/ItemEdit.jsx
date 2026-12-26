@@ -135,7 +135,10 @@ export default function ItemEdit({ id, user, onExpired }) {
 
           <form className="card edit-form" onSubmit={savePrivacy} onChange={() => setPrivacySaved(false)}>
             <h2>Privacy</h2>
-            <p className="hint">Private means only admins can see it. SKU, Item ID and description are always public.</p>
+            <p className="hint">
+              Private means only admins can see it. SKU, Item ID and description are always public. Private stock hides the stock history
+              too, because the changes add up to the stock.
+            </p>
             {PRIVACY.map(([field, label]) => (
               <label key={field}>
                 {label}

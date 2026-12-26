@@ -66,7 +66,8 @@ def test_removal_and_permission_changes_arrive(client, mine, staff, as_staff, as
 
 @pytest.mark.parametrize(
     "setting, expected",
-    [("stock_private", ["stock_changed"]), ("history_private", ["low_stock"])],
+    # private stock hides the amounts of its changes too: they add up to the stock
+    [("stock_private", []), ("history_private", ["low_stock"])],
 )
 def test_alerts_never_tell_what_is_private(client, mine, as_staff, as_admin, setting, expected):
     client.patch(f"/api/items/{mine['id']}", json={setting: True}, headers=as_admin)

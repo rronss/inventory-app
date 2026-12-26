@@ -32,7 +32,8 @@ export default function Item({ id, user, onExpired }) {
     try {
       const found = await api(`/items/${id}`)
       // The server refuses a private history to anyone but an admin, so don't ask for it.
-      const mayRead = !found.history_private || user.role === 'admin'
+      // Private stock hides the history too: the changes would add up to the stock.
+      const mayRead = user.role === 'admin' || !(found.history_private || found.stock_private)
       setHistory(mayRead ? await api(`/items/${id}/movements`) : [])
       setItem(found)
     } catch (err) {
@@ -71,7 +72,8 @@ export default function Item({ id, user, onExpired }) {
   const shown = Math.min(slide, Math.max(item.image_ids.length - 1, 0))
 
   const hidden = item.quantity === null // private stock, and this user is not an admin
-  const historyHidden = item.history_private && user.role !== 'admin'
+  const historyPrivate = item.history_private || item.stock_private
+  const historyHidden = historyPrivate && user.role !== 'admin'
   const status = item.quantity === 0 ? 'Out of stock' : item.low_stock ? 'Low stock' : 'In stock'
   const tag = (isPrivate) => <span className="tag">{isPrivate ? 'Private' : 'Public'}</span>
   const alwaysPublic = <span className="tag">Always public</span>
@@ -173,7 +175,7 @@ export default function Item({ id, user, onExpired }) {
         <h3>
           Stock history
           <span className="panel-actions">
-            {tag(item.history_private)}
+            {tag(historyPrivate)}
             <button
               type="button"
               className="toggle"

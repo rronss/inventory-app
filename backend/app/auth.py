@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import botcheck, storage
@@ -53,10 +54,27 @@ def _create_staff(db: Session, body: UserIn, created_by: str, own_items_only: bo
         own_items_only=own_items_only,
     )
     db.add(user)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:  # the same email or username was saved between the checks above and here
+        db.rollback()
+        raise HTTPException(409, "That email or username is already taken") from None
     record(db, user.id, "account_created", created_by)
     db.commit()
     return user
+
+
+def _token(user: User) -> TokenOut:
+    return TokenOut(access_token=create_token(user.id, user.token_version))
+
+
+def _check_current_password(user: User, password: str) -> None:
+    """Before a password or email change. Limited like sign-in, so a session left open cannot be used to guess it."""
+    attempts = f"current-password {user.id}"
+    limiter.take((attempts, get_settings().LOGIN_ATTEMPTS, 900))
+    if not verify_password(password, user.password_hash):
+        raise HTTPException(400, "The current password is wrong")
+    limiter.forget(attempts)  # only failures count
 
 
 @router.post("/auth/login", response_model=TokenOut)
@@ -78,24 +96,32 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(401, "Wrong sign-in details")  # one message, so accounts cannot be probed
     limiter.forget(one_account)
     limiter.give_back(this_address)  # only failures count
+    if not user.is_active:  # said only to someone who knows the password
+        record(db, user.id, "sign_in_refused", "account disabled")
+        db.commit()
+        raise HTTPException(403, "This account is disabled. Ask an admin.")
     record(db, user.id, "sign_in")
     db.commit()
-    return TokenOut(access_token=create_token(user.id))
+    return _token(user)
 
 
 @router.get("/auth/config", response_model=SignUpConfigOut)
 def sign_up_config():
-    return SignUpConfigOut(turnstile_site_key=get_settings().TURNSTILE_SITE_KEY)
+    settings = get_settings()
+    return SignUpConfigOut(turnstile_site_key=settings.TURNSTILE_SITE_KEY, allow_signup=settings.ALLOW_SIGNUP)
 
 
 @router.post("/auth/register", response_model=TokenOut, status_code=201)
 def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     """Public sign-up. The new account is always staff, and limited to the items it adds."""
+    settings = get_settings()
+    if not settings.ALLOW_SIGNUP:
+        raise HTTPException(403, "Sign-up is closed. Ask an admin for an account.")
     address = client_address(request)
-    limiter.take((f"register {address}", get_settings().REGISTRATIONS_PER_HOUR, 3600))
+    limiter.take((f"register {address}", settings.REGISTRATIONS_PER_HOUR, 3600))
     botcheck.check(body.turnstile_token, address)
     user = _create_staff(db, body, "registered", own_items_only=True)
-    return TokenOut(access_token=create_token(user.id))
+    return _token(user)
 
 
 @router.get("/auth/me", response_model=MeOut)
@@ -115,7 +141,11 @@ def update_profile(body: ProfileIn, db: Session = Depends(get_db), user: User = 
         _check_username_free(db, body.username, user.id)
         user.username = body.username
     record(db, user.id, "profile_changed", ", ".join(sorted(body.model_fields_set)))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # someone took the username between the check above and here
+        db.rollback()
+        raise HTTPException(409, "That username is taken") from None
     return user
 
 
@@ -160,27 +190,33 @@ def delete_photo(db: Session = Depends(get_db), user: User = Depends(current_use
     return user
 
 
-@router.post("/auth/password", status_code=204)
+@router.post("/auth/password", response_model=TokenOut)
 def change_password(body: PasswordIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    if not verify_password(body.current_password, user.password_hash):
-        raise HTTPException(400, "The current password is wrong")
+    """Ends every session of the account. The answer is a new token, so the one that asked stays signed in."""
+    _check_current_password(user, body.current_password)
     user.password_hash = hash_password(body.new_password)
+    user.token_version += 1
     record(db, user.id, "password_changed")
     db.commit()
+    return _token(user)
 
 
 @router.post("/auth/email", status_code=204)
 def change_email(body: EmailIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """The email signs you in, so changing it needs the password. It is still never sent back."""
-    if not verify_password(body.current_password, user.password_hash):
-        raise HTTPException(400, "The current password is wrong")
+    _check_current_password(user, body.current_password)
+    taken = HTTPException(409, "That email already has an account")
     email = body.new_email.lower()
     holder = db.scalar(select(User).where(User.email == email))
     if holder and holder.id != user.id:
-        raise HTTPException(409, "That email already has an account")
+        raise taken
     user.email = email
     record(db, user.id, "email_changed")
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # someone took the email between the check above and here
+        db.rollback()
+        raise taken from None
 
 
 @router.get("/users", response_model=list[UserOut], dependencies=[Depends(require_admin)])
@@ -236,6 +272,31 @@ def change_permissions(
         notify(db, account.id, "permissions_changed", f"{admin.username} changed your permissions: {', '.join(words)}")
         db.commit()
     return account
+
+
+def _set_active(db: Session, user_id: int, admin: User, active: bool) -> User:
+    account = _account_or_404(db, user_id)
+    if account.id == admin.id and not active:
+        raise HTTPException(400, "You cannot disable your own account")  # so an admin who can sign in always remains
+    if account.is_active != active:
+        account.is_active = active
+        account.token_version += 1  # the sessions from before do not come back when it is enabled again
+        done = "enabled" if active else "disabled"
+        record(db, account.id, f"account_{done}", f"by {admin.username}")
+        record(db, admin.id, f"{done}_account", account.username)
+        db.commit()
+    return account
+
+
+@router.put("/users/{user_id}/disabled", response_model=UserOut)
+def disable_account(user_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """The account cannot sign in, and is signed out at once. Nothing it added is removed."""
+    return _set_active(db, user_id, admin, False)
+
+
+@router.delete("/users/{user_id}/disabled", response_model=UserOut)
+def enable_account(user_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    return _set_active(db, user_id, admin, True)
 
 
 @router.get("/users/{user_id}/activity", response_model=list[ActivityOut], dependencies=[Depends(require_admin)])

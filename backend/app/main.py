@@ -18,6 +18,8 @@ def seed_admin(session) -> bool:
     settings = get_settings()
     if not (settings.ADMIN_EMAIL and settings.ADMIN_PASSWORD) or session.scalar(select(User)):
         return False
+    if len(settings.ADMIN_PASSWORD.encode()) > 72:  # bcrypt would refuse it with an error that names no setting
+        raise RuntimeError("ADMIN_PASSWORD is longer than 72 bytes (letters outside English count as 2 or more)")
     password_hash = hash_password(settings.ADMIN_PASSWORD)
     session.add(User(email=settings.ADMIN_EMAIL.lower(), username="admin", password_hash=password_hash, role=ADMIN))
     session.commit()

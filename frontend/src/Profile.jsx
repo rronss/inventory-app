@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { api } from './api.js'
+import { api, setToken } from './api.js'
 import Avatar from './Avatar.jsx'
 import EditProfile from './EditProfile.jsx'
 import Person from './Person.jsx'
@@ -18,7 +18,9 @@ export default function Profile({ page, tab, user, onChanged, onExpired }) {
   async function save(form, path, method, body, done) {
     setMessage(null)
     try {
-      await api(path, { method, body })
+      const answer = await api(path, { method, body })
+      // A new password ends every sign-in of the account; the answer carries a new token for this one.
+      if (answer?.access_token) setToken(answer.access_token)
       setMessage({ ok: true, text: done })
       if (method === 'POST') form.reset()
       else await onChanged() // the account shown on this page changed

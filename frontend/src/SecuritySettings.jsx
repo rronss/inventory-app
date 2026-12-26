@@ -87,6 +87,7 @@ export default function SecuritySettings({ user, save, notice, onSwitch }) {
           <li>You choose above who can start or continue a chat with you.</li>
           <li>Your email is only for signing in. It is never shown to anyone.</li>
           <li>Your sign-in ends when you log out, close the tab, or after an hour.</li>
+          <li>Changing your password signs you out everywhere else.</li>
         </ul>
       </section>
     </>

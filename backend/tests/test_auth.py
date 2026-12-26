@@ -52,6 +52,19 @@ def test_an_email_can_register_only_once(client):
     assert client.post("/api/auth/register", json=NEWCOMER).status_code == 409
 
 
+def test_the_same_account_made_at_the_same_moment_is_a_conflict(client, as_admin, as_staff, session, monkeypatch):
+    assert client.post("/api/auth/register", json=NEWCOMER).status_code == 201
+    # as if the first request had not been saved yet when the second one checked
+    monkeypatch.setattr(session, "scalar", lambda *args, **kwargs: None)
+    assert client.post("/api/auth/register", json=NEWCOMER).status_code == 409
+    same_name = {**NEWCOMER, "email": "other@example.com"}
+    assert client.post("/api/users", json=same_name, headers=as_admin).status_code == 409
+    assert client.patch("/api/auth/me", json={"username": "noa"}, headers=as_staff).status_code == 409
+    taken = {"new_email": "noa@example.com", "current_password": PASSWORD}
+    assert client.post("/api/auth/email", json=taken, headers=as_staff).status_code == 409
+    assert client.get("/api/auth/me", headers=as_staff).json()["username"] == "staff"
+
+
 def test_the_admin_user_endpoint_stays_closed(client):
     assert client.post("/api/users", json=NEWCOMER).status_code == 401
 

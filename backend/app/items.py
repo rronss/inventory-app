@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import delete, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from . import storage
@@ -14,6 +15,10 @@ from .security import check_hands_on, current_user, may_add_items, may_edit_item
 router = APIRouter(prefix="/api/items", dependencies=[Depends(current_user)])
 movements_router = APIRouter(prefix="/api/movements", dependencies=[Depends(current_user)])
 explore_router = APIRouter(prefix="/api/explore", dependencies=[Depends(current_user)])
+
+
+def sku_taken() -> HTTPException:
+    return HTTPException(409, "That SKU already exists")
 
 
 def item_or_404(db: Session, item_id: int) -> Item:
@@ -36,10 +41,14 @@ def list_items(low: bool = False, db: Session = Depends(get_db), user: User = De
 @router.post("", response_model=ItemOut, status_code=201)
 def create_item(body: ItemIn, db: Session = Depends(get_db), user: User = Depends(may_add_items)):
     if db.scalar(select(Item).where(Item.sku == body.sku)):
-        raise HTTPException(409, "That SKU already exists")
+        raise sku_taken()
     item = Item(**body.model_dump(), creator_id=user.id)
     db.add(item)
-    db.flush()  # gives the item its ID, for the log
+    try:
+        db.flush()  # gives the item its ID, for the log
+    except IntegrityError:  # someone added the same SKU between the check above and here
+        db.rollback()
+        raise sku_taken() from None
     record(db, user.id, "item_added", named(item))
     db.commit()
     return item_view(item, user)
@@ -61,12 +70,17 @@ def edit_item(item_id: int, body: ItemEditIn, db: Session = Depends(get_db), use
         raise HTTPException(403, "The stock of this item is private")
     sku = changes.get("sku", item.sku)
     if sku != item.sku and db.scalar(select(Item).where(Item.sku == sku)):
-        raise HTTPException(409, "That SKU already exists")
+        raise sku_taken()
     if "description" in changes:
         changes["description"] = changes["description"].strip()
     changed = [field for field, value in changes.items() if getattr(item, field) != value]
     for field, value in changes.items():
         setattr(item, field, value)
+    try:
+        db.flush()
+    except IntegrityError:  # the SKU was taken between the check above and here
+        db.rollback()
+        raise sku_taken() from None
     if changed:
         what = ", ".join(changed).replace("_", " ")
         record(db, user.id, "item_edited", f"{named(item)}: {what}")
@@ -134,8 +148,8 @@ def recent_movements(
     query = select(Movement).options(joinedload(Movement.item)).order_by(Movement.id.desc()).limit(limit)
     if before is not None:
         query = query.where(Movement.id < before)
-    if user.role != ADMIN:
-        query = query.where(Movement.item.has(Item.history_private.is_(False)))
+    if user.role != ADMIN:  # the same rule as privacy.can_see_history
+        query = query.where(Movement.item.has(Item.history_private.is_(False) & Item.stock_private.is_(False)))
     return db.scalars(query).all()
 
 

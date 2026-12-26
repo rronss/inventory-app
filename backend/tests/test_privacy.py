@@ -54,12 +54,34 @@ def test_making_it_public_again_shows_it(client, secret, as_admin, as_staff):
     assert stock_of(client.get(secret, headers=as_staff).json()) == STOCK
 
 
+def test_private_stock_hides_its_changes_too(client, secret, as_admin, as_staff):
+    # the history is still marked public, but the changes add up to the stock
+    assert client.get(secret, headers=as_staff).json()["history_private"] is False
+    client.post(f"{secret}/movements", json={"change": 37}, headers=as_admin)
+    assert client.get(f"{secret}/movements", headers=as_staff).status_code == 403
+    assert client.get("/api/movements", headers=as_staff).json() == []
+    assert [m["change"] for m in client.get(f"{secret}/movements", headers=as_admin).json()] == [37, -1]
+    assert len(client.get("/api/movements", headers=as_admin).json()) == 2
+
+
+def test_the_one_who_added_a_private_item_is_not_told_the_amounts(client, as_admin, as_staff):
+    mine = client.post("/api/items", json={"sku": "M-1", "name": "Mine", "quantity": 3}, headers=as_staff).json()
+    url = f"/api/items/{mine['id']}"
+    client.patch(url, json={"stock_private": True}, headers=as_admin)
+    client.post(f"{url}/movements", json={"change": 37}, headers=as_admin)
+    alerts = client.get("/api/inbox", headers=as_staff).json()
+    assert [a["kind"] for a in alerts] == ["item_edited"] and "37" not in str(alerts)
+    assert client.get(f"/api/people/{mine['creator_id']}/items", headers=as_staff).json()[0]["quantity"] is None
+    assert client.get("/api/explore", headers=as_staff).json() == []
+
+
 def test_history_is_chosen_apart_from_the_stock(client, secret, as_admin, as_staff):
-    # private stock, public history: the changes are listed, the totals are not
+    # public stock, public history: the changes are listed
+    client.patch(secret, json={"stock_private": False}, headers=as_admin)
     assert [m["change"] for m in client.get(f"{secret}/movements", headers=as_staff).json()] == [-1]
     assert len(client.get("/api/movements", headers=as_staff).json()) == 1
-    # public stock, private history: the other way round
-    client.patch(secret, json={"stock_private": False, "history_private": True}, headers=as_admin)
+    # public stock, private history: the totals are shown, the changes are not
+    client.patch(secret, json={"history_private": True}, headers=as_admin)
     assert stock_of(client.get(secret, headers=as_staff).json()) == STOCK
     assert client.get(f"{secret}/movements", headers=as_staff).status_code == 403
     assert client.get("/api/movements", headers=as_staff).json() == []

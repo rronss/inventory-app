@@ -12,6 +12,8 @@ COLUMNS = {
         "can_edit_items": "BOOLEAN NOT NULL DEFAULT TRUE",
         "own_items_only": "BOOLEAN NOT NULL DEFAULT FALSE",
         "chat_from": "VARCHAR(10) NOT NULL DEFAULT 'everyone'",
+        "token_version": "INTEGER NOT NULL DEFAULT 0",  # the same as a token from before versions, so it stays good
+        "is_active": "BOOLEAN NOT NULL DEFAULT TRUE",
     },
     "items": {
         "description": "VARCHAR(1000) NOT NULL DEFAULT ''",

@@ -11,7 +11,8 @@ def can_see_stock(item: Item, user: User) -> bool:
 
 
 def can_see_history(item: Item, user: User) -> bool:
-    return user.role == ADMIN or not item.history_private
+    # The changes add up to the stock, so whoever may not see the stock may not see them either.
+    return user.role == ADMIN or not (item.history_private or item.stock_private)
 
 
 def item_view(item: Item, user: User) -> ItemOut:

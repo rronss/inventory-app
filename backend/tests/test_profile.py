@@ -19,7 +19,7 @@ def test_changing_the_password(client, staff, as_staff):
 
     assert change("wrong-password", "another-password") == 400
     assert change(PASSWORD, "short") == 422
-    assert change(PASSWORD, "another-password") == 204
+    assert change(PASSWORD, "another-password") == 200
     assert login(PASSWORD) == 401 and login("another-password") == 200
 
 
@@ -96,6 +96,8 @@ def test_old_databases_gain_the_new_columns_once():
         "users.can_edit_items",
         "users.own_items_only",
         "users.chat_from",
+        "users.token_version",
+        "users.is_active",
         "items.description",
         "items.stock_private",
         "items.history_private",

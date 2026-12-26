@@ -28,6 +28,11 @@ services:
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # the same defaults as backend/app/config.py
+      CHAT_MODEL: ${CHAT_MODEL:-claude-haiku-5-5}
+      CHAT_MESSAGES_PER_DAY: ${CHAT_MESSAGES_PER_DAY:-50}
+      TOKEN_MINUTES: ${TOKEN_MINUTES:-60}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
     depends_on:
       db:
         condition: service_healthy

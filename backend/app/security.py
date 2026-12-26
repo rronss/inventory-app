@@ -22,10 +22,12 @@ def verify_password(password: str, password_hash: str) -> bool:
     return bcrypt.checkpw(password.encode()[:72], password_hash.encode())
 
 
-def create_token(user_id: int) -> str:
+def create_token(user_id: int, version: int = 0) -> str:
+    """`version` is the account's token_version when the token is made."""
     settings = get_settings()
     expires = datetime.now(timezone.utc) + timedelta(minutes=settings.TOKEN_MINUTES)
-    return jwt.encode({"sub": str(user_id), "exp": expires}, settings.SECRET_KEY, algorithm=ALGORITHM)
+    claims = {"sub": str(user_id), "ver": version, "exp": expires}
+    return jwt.encode(claims, settings.SECRET_KEY, algorithm=ALGORITHM)
 
 
 def current_user(
@@ -39,7 +41,11 @@ def current_user(
         user = db.get(User, int(payload["sub"]))
     except (jwt.InvalidTokenError, KeyError, ValueError):
         raise unauthorized from None
-    if user is None:
+    if user is None or not user.is_active:
+        raise unauthorized
+    # A password change raises the account's version, which ends every token made before it.
+    # Tokens from before versions carry none: they count as 0, so that upgrade signed nobody out.
+    if payload.get("ver", 0) != user.token_version:
         raise unauthorized
     return user
 

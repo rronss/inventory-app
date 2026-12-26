@@ -155,7 +155,7 @@ def turnstile(monkeypatch):
 
 
 def test_the_check_is_off_without_keys(client):
-    assert client.get("/api/auth/config").json() == {"turnstile_site_key": ""}
+    assert client.get("/api/auth/config").json() == {"turnstile_site_key": "", "allow_signup": True}
     assert register(client).status_code == 201
 
 

@@ -11,6 +11,7 @@ const OWN_ONLY = ['own_items_only', 'Stock and edits only for items they added']
 const ACTIONS = {
   sign_in: 'Signed in',
   sign_in_failed: 'Wrong password at sign-in',
+  sign_in_refused: 'Sign-in refused',
   account_created: 'Account created',
   created_account: 'Created an account',
   stock_in: 'Stock in',
@@ -28,6 +29,10 @@ const ACTIONS = {
   email_changed: 'Changed email',
   permissions_changed: 'Permissions changed',
   changed_permissions: 'Changed permissions',
+  account_disabled: 'Account disabled',
+  account_enabled: 'Account enabled',
+  disabled_account: 'Disabled an account',
+  enabled_account: 'Enabled an account',
 }
 const PAGE = 20
 
@@ -79,8 +84,34 @@ export default function AccountControls({ id, handle, onRole }) {
     }
   }
 
+  // Disabling signs the person out at once and refuses their sign-in, until an admin enables the account again.
+  async function setActive(active) {
+    try {
+      setAccount(await api(`/users/${id}/disabled`, { method: active ? 'DELETE' : 'PUT' }))
+      loadLog()
+    } catch (err) {
+      handle(err)
+    }
+  }
+
   return (
     <>
+      {account && (
+        <section className="card panel permissions">
+          <h3>
+            Account <span className="tag">{account.is_active ? 'Active' : 'Disabled'}</span>
+          </h3>
+          <p className="hint">
+            {account.is_active
+              ? 'A disabled account cannot sign in and is signed out at once. Nothing it added is removed.'
+              : 'This account cannot sign in. Enabling it lets the person sign in again.'}
+          </p>
+          <button type="button" className="secondary" onClick={() => setActive(!account.is_active)}>
+            {account.is_active ? 'Disable account' : 'Enable account'}
+          </button>
+        </section>
+      )}
+
       {account && (
         <form className="card panel permissions" onSubmit={save} onChange={() => setSaved(false)}>
           <h3>Permissions</h3>

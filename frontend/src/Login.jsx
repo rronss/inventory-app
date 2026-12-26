@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { api, setToken } from './api.js'
 
-export default function Login({ onSignedIn }) {
+export default function Login({ onSignedIn, signUp = true }) {
   const [error, setError] = useState('')
 
   async function submit(event) {
@@ -36,9 +36,11 @@ export default function Login({ onSignedIn }) {
       <button type="submit" className="wide">
         Sign in
       </button>
-      <p className="hint">
-        No account yet? <a href="#/register">Register</a>
-      </p>
+      {signUp && (
+        <p className="hint">
+          No account yet? <a href="#/register">Register</a>
+        </p>
+      )}
     </form>
   )
 }

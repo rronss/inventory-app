@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, LargeBinary, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, LargeBinary, String, func, text, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -33,6 +33,10 @@ class User(Base):
     chat_from: Mapped[str] = mapped_column(String(10), default="everyone")  # or "friends"
     # Counts uploads, so the page knows when to fetch the photo again. 0 means there is none.
     photo_version: Mapped[int] = mapped_column(default=0)
+    # Written into every sign-in token. Raising it ends the tokens given out before (see security.current_user).
+    token_version: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    # An admin can disable an account: it cannot sign in, and its tokens stop working.
+    is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
 
 
 # Kept as typed, but "Ron" and "ron" are the same person.

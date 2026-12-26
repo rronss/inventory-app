@@ -19,6 +19,27 @@ def _clean_username(value: str) -> str:
 Username = Annotated[str, AfterValidator(_clean_username)]
 
 
+def _hashable(value: str) -> str:
+    # max_length counts characters, bcrypt counts bytes: 40 Hebrew letters are 80 bytes, and hashing them fails
+    if len(value.encode()) > 72:
+        raise ValueError("A password can be at most 72 bytes; letters outside English count as 2 or more")
+    return value
+
+
+NewPassword = Annotated[str, AfterValidator(_hashable)]
+
+
+def _not_blank(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("This cannot be blank")
+    return value
+
+
+# Text that must say something: spaces around it are dropped, and spaces alone are refused.
+NotBlank = Annotated[str, AfterValidator(_not_blank)]
+
+
 class LoginIn(BaseModel):
     login: str = Field(max_length=255)  # email or username
     password: str = Field(max_length=72)  # bcrypt reads at most 72 bytes
@@ -31,7 +52,7 @@ class TokenOut(BaseModel):
 
 class UserIn(BaseModel):
     email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
-    password: str = Field(min_length=8, max_length=72)
+    password: NewPassword = Field(min_length=8, max_length=72)
     name: str = Field(default="", max_length=80)
     username: Username
 
@@ -42,6 +63,7 @@ class RegisterIn(UserIn):
 
 class SignUpConfigOut(BaseModel):
     turnstile_site_key: str  # empty when there is no bot check
+    allow_signup: bool  # false when only admins create accounts
 
 
 class UserOut(BaseModel):
@@ -56,6 +78,7 @@ class UserOut(BaseModel):
     can_move_stock: bool
     can_edit_items: bool
     own_items_only: bool
+    is_active: bool
 
 
 class PermissionsIn(BaseModel):
@@ -119,12 +142,12 @@ class EmailIn(BaseModel):
 
 class PasswordIn(BaseModel):
     current_password: str = Field(max_length=72)
-    new_password: str = Field(min_length=8, max_length=72)
+    new_password: NewPassword = Field(min_length=8, max_length=72)
 
 
 class ItemIn(BaseModel):
-    sku: str = Field(min_length=1, max_length=40)
-    name: str = Field(min_length=1, max_length=120)
+    sku: NotBlank = Field(min_length=1, max_length=40)
+    name: NotBlank = Field(min_length=1, max_length=120)
     quantity: int = Field(default=0, ge=0, le=1_000_000)
     reorder_level: int = Field(default=0, ge=0, le=1_000_000)
     description: str = Field(default="", max_length=1000)
@@ -133,8 +156,8 @@ class ItemIn(BaseModel):
 class ItemEditIn(BaseModel):
     """Fields left out stay as they are. There is no quantity: stock changes only through movements."""
 
-    sku: str | None = Field(default=None, min_length=1, max_length=40)
-    name: str | None = Field(default=None, min_length=1, max_length=120)
+    sku: NotBlank | None = Field(default=None, min_length=1, max_length=40)
+    name: NotBlank | None = Field(default=None, min_length=1, max_length=120)
     reorder_level: int | None = Field(default=None, ge=0, le=1_000_000)
     description: str | None = Field(default=None, max_length=1000)
     stock_private: bool | None = None  # admin only
@@ -151,6 +174,9 @@ class ItemOut(ItemIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    # as stored: an item saved before blank names were refused must still be listed
+    sku: str
+    name: str
     quantity: int | None
     reorder_level: int | None
     low_stock: bool | None

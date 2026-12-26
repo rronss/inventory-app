@@ -1,6 +1,6 @@
 import pytest
 
-from app.models import ItemImage
+from app.models import Item, ItemImage
 
 WIDGET = {"sku": "W-1", "name": "Widget", "quantity": 10, "reorder_level": 3}
 
@@ -21,6 +21,39 @@ def test_admin_adds_an_item_and_staff_can_see_it(client, widget, as_staff):
 
 def test_sku_is_unique(client, widget, as_admin):
     assert client.post("/api/items", json=WIDGET, headers=as_admin).status_code == 409
+
+
+def test_the_same_sku_added_at_the_same_moment_is_a_conflict(client, widget, as_admin, session, monkeypatch):
+    # as if the first request had not been saved yet when the second one checked
+    monkeypatch.setattr(session, "scalar", lambda *args, **kwargs: None)
+    assert client.post("/api/items", json=WIDGET, headers=as_admin).status_code == 409
+    gadget = client.post("/api/items", json={**WIDGET, "sku": "G-1"}, headers=as_admin).json()
+    renamed = client.patch(f"/api/items/{gadget['id']}", json={"sku": "W-1"}, headers=as_admin)
+    assert renamed.status_code == 409 and renamed.json()["detail"] == "That SKU already exists"
+    assert [i["sku"] for i in client.get("/api/items", headers=as_admin).json()] == ["W-1", "G-1"]
+
+
+@pytest.mark.parametrize("field", ["name", "sku"])
+def test_a_name_or_sku_of_only_spaces_is_refused(client, widget, as_admin, field):
+    url = f"/api/items/{widget['id']}"
+    assert client.post("/api/items", json={**WIDGET, "sku": "W-2", field: "   "}, headers=as_admin).status_code == 422
+    assert client.patch(url, json={field: " \t "}, headers=as_admin).status_code == 422
+    assert client.get(url, headers=as_admin).json()[field] == WIDGET[field]
+
+
+def test_spaces_around_a_name_or_sku_are_dropped(client, widget, as_admin):
+    added = client.post("/api/items", json={**WIDGET, "sku": " W-2 ", "name": "  Gadget "}, headers=as_admin).json()
+    assert (added["sku"], added["name"]) == ("W-2", "Gadget")
+    assert client.post("/api/items", json={**WIDGET, "sku": "W-1 "}, headers=as_admin).status_code == 409
+    edited = client.patch(f"/api/items/{added['id']}", json={"name": " Gizmo ", "sku": " W-3"}, headers=as_admin)
+    assert (edited.json()["sku"], edited.json()["name"]) == ("W-3", "Gizmo")
+
+
+def test_an_item_saved_with_a_blank_name_before_is_still_listed(client, session, as_staff):
+    session.add(Item(sku="OLD-1", name="   "))
+    session.commit()
+    assert [i["name"] for i in client.get("/api/items", headers=as_staff).json()] == ["   "]
+    assert client.get("/api/explore", headers=as_staff).json()[0]["sku"] == "OLD-1"
 
 
 def test_stock_goes_in_and_out(client, widget, as_staff):

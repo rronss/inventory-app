@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     LOGIN_ATTEMPTS: int = 5  # wrong passwords for one account from one address, per 15 minutes
     LOGIN_ATTEMPTS_PER_ADDRESS: int = 20  # across all accounts, per 15 minutes
     REGISTRATIONS_PER_HOUR: int = 10  # per address
+    # false closes public sign-up: only an admin creates accounts (Admin > Staff)
+    ALLOW_SIGNUP: bool = True
     # Cloudflare Turnstile on sign-up. Both or neither.
     TURNSTILE_SITE_KEY: str = ""
     TURNSTILE_SECRET_KEY: str = ""

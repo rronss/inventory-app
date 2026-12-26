@@ -50,13 +50,17 @@ is a search bar (name, SKU or person) and a filter at the top right: Recents (ne
 (A to Z), Only friends, and My items. An item whose stock is private is left out.
 
 ## Who can do what
-- Anyone can register. A new account is always staff, and can change stock and edit only the items it added. An admin
-  can lift that limit for a person under Permissions.
+- Anyone can register, unless sign-up has been closed; then the homepage has no Register, and an admin creates the
+  accounts (Admin, the Staff tab). A new account is always staff, and can change stock and edit only the items it
+  added. An admin can lift that limit for a person under Permissions.
 - A staff account can be switched off from adding items, from stock in and out, or from editing items.
 - Only an admin can remove an item (its pictures and movements go with it; there is no undo).
 - An admin can make two things private per item, separately: Stock (quantity, status and reorder level) and Stock
-  history. Other people then get none of that. SKU, ID, name, description and pictures are always visible to anyone
-  signed in.
+  history. Other people then get none of that. Private stock hides the stock history too, because the changes add up
+  to the stock. SKU, ID, name, description and pictures are always visible to anyone signed in.
+- An admin can disable an account, on that person's profile under Account (Disable account), and enable it again
+  there. A disabled account cannot sign in and is signed out at once. Nothing it added is removed. Admins cannot
+  disable their own account.
 - Admins can see everyone's records and each person's activity log (sign-ins, wrong passwords, stock and item
   changes, permission changes). The log never holds passwords or email addresses.
 
@@ -79,10 +83,13 @@ is a search bar (name, SKU or person) and a filter at the top right: Recents (ne
 - Profile Settings: your bio and your photo (choose one of five default avatars or upload your own).
 - Privacy & Security: change your password, email and username, and "Who can chat me": Everyone (the default) or
   Friends only. With Friends only, other people are told so when they try, and cannot reply to you.
+- Changing your password or email asks for your current password. A new password signs you out everywhere else; the
+  page where you changed it stays signed in. A password is at least 8 characters.
 - You can sign in with your username or your email.
 
 ## Signing in
-After 5 wrong passwords for an account, sign-in waits 15 minutes.
+After 5 wrong passwords for an account, sign-in waits 15 minutes. The same goes for 5 wrong tries at the current
+password when changing your password or email. If sign-in says the account is disabled, ask an admin.
 """
 
 SYSTEM_PROMPT = f"""\
