@@ -26,6 +26,8 @@ read -rsp "Admin password (12 to 72 characters): " password; echo
 read -rsp "Repeat it: " again; echo
 [[ $password == "$again" ]] || { echo "The two do not match" >&2; exit 1; }
 ((${#password} >= 12 && ${#password} <= 72)) || { echo "Use 12 to 72 characters" >&2; exit 1; }
+# The app can hash 72 bytes, and a letter outside English is 2 or more of them.
+(($(printf %s "$password" | wc -c) <= 72)) || { echo "Too long: use at most 72 bytes" >&2; exit 1; }
 store ADMIN_PASSWORD "$password"
 
 echo "Cloudflare Turnstile keys (press Enter to skip; then deploy with -e bot_check=false)"

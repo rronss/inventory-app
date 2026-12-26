@@ -19,3 +19,10 @@ bot_check: true
 
 # The help assistant. Needs ANTHROPIC_API_KEY in Parameter Store; deploy.sh turns this on when it is there.
 chat: false
+
+# Optional backend settings. Left out, the backend uses its own defaults (backend/app/config.py), shown here.
+# Set one here rather than with -e, or the next plain deploy puts the default back.
+# allow_signup: true # false closes public sign-up: only an admin creates accounts
+# token_minutes: 60 # how long a sign-in lasts
+# chat_model: claude-haiku-5-5
+# chat_messages_per_day: 50

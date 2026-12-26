@@ -13,7 +13,8 @@ No SSH: Ansible reaches the server through AWS Systems Manager. The server runs
 ## Before the first deployment
 
 - **Public sign-up:** sign-in and sign-up attempts are limited, and new accounts can change only the items they
-  add. They can still see public items and people, and send messages.
+  add. They can still see public items and people, and send messages. To close sign-up, so that only an admin
+  creates accounts, set `allow_signup: false` in `ansible/group_vars/all.yml` and deploy.
 - A Cloudflare **Turnstile** widget for the domain (free), for the bot check on sign-up.
 - **Images:** the playbook pulls `ghcr.io/rronss/inventory-app-backend` and `-frontend` (arm64), which the
   `images` workflow publishes after `ci` passes on `main`. Both packages must be public, or the server cannot pull
