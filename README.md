@@ -1,10 +1,12 @@
 # Crate
 
+[![ci](https://github.com/rronss/inventory-app/actions/workflows/ci.yml/badge.svg)](https://github.com/rronss/inventory-app/actions/workflows/ci.yml) [![images](https://github.com/rronss/inventory-app/actions/workflows/images.yml/badge.svg)](https://github.com/rronss/inventory-app/actions/workflows/images.yml) ![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square&logo=fastapi&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white) ![React](https://img.shields.io/badge/React-Vite-61DAFB?style=flat-square&logo=react&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white) ![Terraform](https://img.shields.io/badge/Terraform-AWS-7B42BC?style=flat-square&logo=terraform&logoColor=white) ![Ansible](https://img.shields.io/badge/Ansible-deploy-EE0000?style=flat-square&logo=ansible&logoColor=white)
+
 A small stock-keeping app: log in, see what is in stock, record stock coming in and going out, spot what needs
 reordering, and keep a page for each item. FastAPI, PostgreSQL and React. Accounts and inventory live in the
 database; picture files can live in S3 instead.
 
-**[Run it](#run-it)** · **[Pages](#pages)** · **[Rules](#rules-the-app-enforces)** · **[API](#api)** · **[Develop](#develop)** · **[Deploy](#deploy)** · **[CI](#ci)**
+**[Run it](#run-it)** · **[Pages](#pages)** · **[Rules](#rules-the-app-enforces)** · **[API](#api)** · **[Develop](#develop)** · **[Deploy](#deploy)** · **[CI](#ci)** · **[Runbook](docs/runbook.md)** · **[Production screenshots](docs/production/README.md)**
 
 ## Run it
 
@@ -23,7 +25,8 @@ Open http://localhost:8200 and log in with the admin from your `.env`.
 <details>
 <summary>Show every page</summary>
 
-- **Homepage:** what the app does, with **Sign in** and **Register** tabs on top.
+- **Homepage:** what the app does, with **Sign in** and **Register** tabs on top (no **Register** when sign-up is
+  closed).
 - **Home** (signed in; the **Crate** title, top left): the homepage, with buttons to the inventory and the overview.
 - **Inventory:** three tabs. **Items**, one line per item, with a **New** button, a search box, a low-stock filter
   and, for admins, **Select** to remove several at once (a pop-up asks first); **Movements**, every stock change newest first;
@@ -55,8 +58,10 @@ Open http://localhost:8200 and log in with the admin from your `.env`.
   else's, Chat, the friend options and Block.
 - **People:** a person's record shows user ID, photo, username, role, bio, number of friends and the items they added, so colleagues can
   recognise them. Open it from a username in the history or, for admins, from **Admin > Users**.
-- **Admin** (admins only): two tabs, **Users** (who has an account) and **Staff** (add a staff account). On someone
-  else's record an admin also sets their **Permissions** and reads their **Activity log**.
+- **Admin** (admins only): three tabs, **Users** (who has an account), **Staff** (add a staff account) and
+  **Operations** (the running version, uptime, the database status and the counts for the last 24 hours). On someone
+  else's record an admin also disables or enables the **Account**, sets their **Permissions** and reads their
+  **Activity log**.
 - **Help assistant** (the round button at the bottom right, when signed in): a small chat that answers questions about
   using Crate. It knows only a written guide to the app, cannot see anyone's items or messages, and the conversation
   is not stored (reloading the page clears it). Only there when the server has an Anthropic key; see
@@ -69,10 +74,15 @@ Open http://localhost:8200 and log in with the admin from your `.env`.
 <details>
 <summary>Show the rules</summary>
 
-- Anyone can register. A registered account is always staff, and can change stock and edit only the items it added;
-  an admin can lift that under **Permissions**. The first admin comes from `.env`.
+- Anyone can register, unless `ALLOW_SIGNUP=false` closes sign-up; then only an admin creates accounts. A registered
+  account is always staff, and can change stock and edit only the items it added; an admin can lift that under
+  **Permissions**. The first admin comes from `.env`.
 - After 5 wrong passwords for an account (20 from one address) sign-in waits 15 minutes. One address can register 10
   times an hour. With Cloudflare Turnstile keys set, registering also needs a robot check.
+- A password is at least 8 characters and at most 72 bytes. Changing it, or the email, asks for the current password,
+  with the same limit of 5 wrong tries in 15 minutes. A new password ends every other sign-in of that account.
+- An admin can disable an account, and enable it again: a disabled account cannot sign in and is signed out at once.
+  Nothing it added is removed. Admins cannot disable their own account.
 - Every account has a unique username, which is what other people see. Email addresses are used to sign in
   and are never shown or sent back by the API. You can sign in with the username or the email.
 - The first admin's username is `admin`.
@@ -88,7 +98,8 @@ Open http://localhost:8200 and log in with the admin from your `.env`.
   movements are deleted with it.
 - An admin can make two things private per item, separately. **Stock** (quantity, status, reorder level): other users
   get none of it from any endpoint and cannot move that item's stock. **Stock history**: other users cannot read its
-  movements. SKU, ID and description are always visible to a signed-in user.
+  movements. Private stock hides the history too, because the changes add up to the stock. SKU, ID and description
+  are always visible to a signed-in user.
 - Stock never goes below zero, even when two people remove it at the same moment.
 - An item is "low" when its quantity is at or below its reorder level.
 - Every movement is recorded with who made it.
@@ -106,7 +117,8 @@ Open http://localhost:8200 and log in with the admin from your `.env`.
 | `GET /api/auth/me` | the logged-in user |
 | `PATCH /api/auth/me`, `POST /api/auth/password`, `POST /api/auth/email`, `GET`, `PUT` and `DELETE /api/auth/photo` | the logged-in user, for themselves |
 | `GET /api/users`, `POST /api/users`, `GET /api/users/{id}` | admin |
-| `PATCH /api/users/{id}/permissions`, `GET /api/users/{id}/activity` | admin |
+| `PATCH /api/users/{id}/permissions`, `PUT` and `DELETE /api/users/{id}/disabled`, `GET /api/users/{id}/activity` | admin |
+| `GET /api/ops` | admin |
 | `GET /api/people`, `GET /api/people/{id}`, `.../photo`, `.../items` | logged in |
 | `GET /api/messages`, `GET` and `POST /api/messages/{person}`, `POST .../read` | logged in, own conversations only |
 | `GET /api/updates`, `POST /api/updates/read` | logged in |
@@ -149,7 +161,8 @@ ANTHROPIC_API_KEY=your-key
 - What leaves the server for the model is that guide and the last 10 lines of the chat the browser sends. No item,
   stock, message, name or email is included, and nothing is stored on the server.
 - Each person gets `CHAT_MESSAGES_PER_DAY` questions a day (50 by default). `CHAT_MODEL` picks the model
-  (`claude-haiku-5-5` by default, the cheap one).
+  (`claude-haiku-5-5` by default, the cheap one). Set either in `.env`: `docker-compose.yml` passes both to the
+  backend. On AWS they are `chat_messages_per_day` and `chat_model` in `infrastructure/ansible/group_vars/all.yml`.
 - On AWS, `infrastructure/add-secrets.sh` asks for the key and `deploy.sh` turns the assistant on when it is stored.
 
 ## Develop
@@ -181,7 +194,8 @@ The pictures are drawn by `sample-data/draw.py` (needs Pillow).
 ## Deploy
 
 [infrastructure/](infrastructure/README.md) holds Terraform (AWS resources) and Ansible (server setup and
-deployment).
+deployment). [docs/runbook.md](docs/runbook.md) says what to do when the app misbehaves and how to roll back, and
+[docs/production/](docs/production/README.md) has screenshots of the live deployment, the pipeline and a rollback drill.
 
 ### Architecture
 

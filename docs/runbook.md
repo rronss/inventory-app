@@ -1,7 +1,7 @@
 # Runbook
 
-What to do when Crate misbehaves. Crate is the stock system of a factory: 50 to 100 people use it each day, so the
-first goal is always to get it answering again, and the second is to find out why.
+What to do when Crate misbehaves. Crate is a stock system designed for a company where 50 to 100 people use it each
+day, so the first goal is always to get it answering again, and the second is to find out why.
 
 ## What runs where
 
@@ -18,11 +18,33 @@ Ansible puts the app on the server ([infrastructure/README.md](../infrastructure
 
 | Check | Healthy |
 |---|---|
-| `curl -s https://app.ronshitrit.com/api/auth/config` | JSON such as `{"turnstile_site_key":""}` (a public page of the backend, so the whole path answers) |
+| `curl -s https://app.ronshitrit.com/api/auth/config` | JSON such as `{"turnstile_site_key":"","allow_signup":true}` (a public page of the backend, so the whole path answers) |
 | `curl -s -o /dev/null -w '%{http_code}' https://app.ronshitrit.com/api/items` | `401` (the request went through to the backend, which wants a sign-in) |
 | Admin > Operations in the app | Database `ok`, the version you expect, failed sign-ins low |
 
 If these answer and the app is still slow or wrong, look at Admin > Operations first, then the logs below.
+
+## Read the logs
+
+Nobody logs in to the server with SSH: open a shell through Systems Manager (it needs the Session Manager plugin, as
+in [infrastructure/README.md](../infrastructure/README.md)).
+
+```bash
+id=$(aws ec2 describe-instances --region us-east-1 \
+  --filters Name=tag:Project,Values=crate Name=instance-state-name,Values=running \
+  --query 'Reservations[0].Instances[0].InstanceId' --output text)
+aws ssm start-session --region us-east-1 --target "$id"
+```
+
+Then, on the server:
+
+```bash
+sudo docker compose -f /opt/crate/compose.yml ps
+sudo docker compose -f /opt/crate/compose.yml logs --tail 200 backend   # or frontend, or caddy
+```
+
+`backend` is FastAPI, `frontend` is nginx and `caddy` logs every request. Docker keeps the last 30 MB for each
+container (`docker-compose.prod.yml`), so old lines are gone.
 
 ## The pipeline failed
 
@@ -85,12 +107,18 @@ Do these in order. Do not rotate things at random: write down what you saw first
 
 1. **Look at what happened.** CloudTrail has recent AWS API calls. In the app, Admin > Users > (a person) > Activity
    shows what an account did.
-2. **Sign everyone out.** Replace `SECRET_KEY` in Parameter Store (`/crate/SECRET_KEY`) and deploy. Sign-in tokens are
+2. **If it is one account, disable it.** Admin > Users > (the person) > Account > Disable account. It is signed out at
+   once and cannot sign in until an admin enables it again.
+3. **Sign everyone out.** Replace `SECRET_KEY` in Parameter Store (`/crate/SECRET_KEY`) and deploy. Sign-in tokens are
    signed with it, so every session ends at once.
-3. **Change the admin password in the app** (Settings), not only in Parameter Store: the stored value only creates the
-   first admin.
-4. **The database password** is managed by RDS in Secrets Manager and rotates on its own. It can be rotated on demand.
-5. **Keep the evidence.** Take an EBS snapshot of the server before replacing it. Terraform can recreate it from a clean
+4. **Change the admin password in the app** (Settings), not only in Parameter Store: the stored value only creates the
+   first admin. A new password also ends the other sign-ins of that account.
+5. **The database password** is managed by RDS in Secrets Manager. It rotates on its own only every 1000 days
+   (`infrastructure/terraform/database.tf`), and can be rotated on demand. The server does not read it from there:
+   the deploy writes it into the backend's settings file (`backend.env`), so after a rotation the app keeps using
+   the old password, which the database refuses, until you run `infrastructure/deploy.sh` again. Rotate, then
+   deploy straight away.
+6. **Keep the evidence.** Take an EBS snapshot of the server before replacing it. Terraform can recreate it from a clean
    image at any time.
 
 ## Contacts and where things live
